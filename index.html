@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Выберите аромат и объём в Super Scent. Удобный заказ парфюмерии с доставкой по Казахстану.">
+    <meta name="theme-color" content="#FAF8F5">
+    <title>Super Scent — парфюмерия с доставкой</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-content">
+            <a href="index.html" class="logo" aria-label="Super Scent — на главную">Super <span>Scent</span></a>
+            <nav class="main-nav" aria-label="Основная навигация">
+                <a href="#catalog">Ароматы</a>
+                <a href="#prices">Цены</a>
+                <a href="#delivery">Доставка</a>
+            </nav>
+            <button type="button" class="btn btn-outline cart-trigger" id="open-cart" aria-haspopup="dialog" aria-controls="cart-dialog">
+                Корзина <span class="cart-count" id="cart-count" aria-live="polite">0</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container hero-content">
+                <p class="eyebrow">SUPER SCENT · ВАШ АРОМАТ</p>
+                <h1>Найдите аромат,<br>который станет вашим</h1>
+                <p class="hero-description">Знакомьтесь с любимыми композициями и выбирайте удобный объём — от пробника до флакона.</p>
+                <a href="#catalog" class="btn hero-cta">Выбрать аромат</a>
+            </div>
+        </section>
+
+        <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow">КОЛЛЕКЦИЯ</p>
+                    <h2 id="catalog-title">Популярные ароматы</h2>
+                    <p>Выберите аромат и подходящий объём — стоимость обновится автоматически.</p>
+                </div>
+                <div class="product-grid">
+                    <article class="product-card" data-product-id="nishane-ani">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRETuUY7SeHt_joIeeak9hzwRBCiVkH8jHyRTv4q-TjzQ&amp;s" alt="Флакон аромата Nishane Ani" loading="lazy">
+                        <div class="product-details">
+                            <p class="product-note">ВАНИЛЬ · ИМБИРЬ</p>
+                            <h3>Nishane Ani</h3>
+                            <p class="product-description">Тёплая ваниль и искристый имбирь в выразительном восточном звучании.</p>
+                            <p class="product-current-price" aria-live="polite">13 000 ₸</p>
+                            <label class="volume-label" for="volume-ani">Объём</label>
+                            <select class="product-size" id="volume-ani" aria-label="Объём Nishane Ani">
+                                <option value="5" data-price="13000">5 мл · 13 000 ₸</option>
+                                <option value="15" data-price="25000">15 мл · 25 000 ₸</option>
+                                <option value="50" data-price="42000">50 мл · 42 000 ₸</option>
+                                <option value="100" data-price="70000">100 мл · 70 000 ₸</option>
+                            </select>
+                            <button type="button" class="btn btn-full add-to-cart">Добавить в корзину</button>
+                        </div>
+                    </article>
+
+                    <article class="product-card" data-product-id="layton">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQC5j72YkJhkUslfm--WQ6dPHGRgx06oM5wyiMsDXynHw&amp;s=10" alt="Флакон аромата Parfums de Marly Layton" loading="lazy">
+                        <div class="product-details">
+                            <p class="product-note">САНДАЛ · ЦИТРУСЫ · ПРЯНОСТИ</p>
+                            <h3>Parfums de Marly Layton</h3>
+                            <p class="product-description">Глубокий древесный шлейф с сандалом, мандарином и пряностями.</p>
+                            <p class="product-current-price" aria-live="polite">13 000 ₸</p>
+                            <label class="volume-label" for="volume-layton">Объём</label>
+                            <select class="product-size" id="volume-layton" aria-label="Объём Parfums de Marly Layton">
+                                <option value="5" data-price="13000">5 мл · 13 000 ₸</option>
+                                <option value="15" data-price="25000">15 мл · 25 000 ₸</option>
+                                <option value="50" data-price="42000">50 мл · 42 000 ₸</option>
+                                <option value="100" data-price="70000">100 мл · 70 000 ₸</option>
+                            </select>
+                            <button type="button" class="btn btn-full add-to-cart">Добавить в корзину</button>
+                        </div>
+                    </article>
+
+                    <article class="product-card" data-product-id="cedrat-boise">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRv3qeiRiP1N7ZFbsJS0quICcVACknf_kwD7qWYn4wc4g&amp;s=10" alt="Флакон аромата Cedrat Boise" loading="lazy">
+                        <div class="product-details">
+                            <p class="product-note">ЛИМОН · ЗЕЛЁНЫЕ НОТЫ</p>
+                            <h3>Cedrat Boise</h3>
+                            <p class="product-description">Свежий микс сицилийского лимона и зелёных нот с мягкой древесной базой.</p>
+                            <p class="product-current-price" aria-live="polite">13 000 ₸</p>
+                            <label class="volume-label" for="volume-cedrat">Объём</label>
+                            <select class="product-size" id="volume-cedrat" aria-label="Объём Cedrat Boise">
+                                <option value="5" data-price="13000">5 мл · 13 000 ₸</option>
+                                <option value="15" data-price="25000">15 мл · 25 000 ₸</option>
+                                <option value="50" data-price="42000">50 мл · 42 000 ₸</option>
+                                <option value="100" data-price="70000">100 мл · 70 000 ₸</option>
+                            </select>
+                            <button type="button" class="btn btn-full add-to-cart">Добавить в корзину</button>
+                        </div>
+                    </article>
+                </div>
+                <output class="demo-notice" id="app-status" aria-live="polite"></output>
+            </div>
+        </section>
+
+        <section class="prices" id="prices" aria-labelledby="prices-title">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow">ПРОЗРАЧНАЯ СТОИМОСТЬ</p>
+                    <h2 id="prices-title">Выберите свой объём</h2>
+                    <p>Стоимость доставки уточняется при подтверждении заказа.</p>
+                </div>
+                <div class="price-table-wrap">
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Объём</th>
+                                <th scope="col">Рекомендация</th>
+                                <th scope="col">Цена</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>5 мл</td><td>Чтобы познакомиться с ароматом</td><td>13 000 ₸</td></tr>
+                            <tr><td>15 мл</td><td>На каждый день и в поездку</td><td>25 000 ₸</td></tr>
+                            <tr><td>50 мл</td><td>Любимый аромат надолго</td><td>42 000 ₸</td></tr>
+                            <tr><td>100 мл</td><td>Полноразмерный флакон</td><td>70 000 ₸</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="delivery" id="delivery" aria-labelledby="delivery-title">
+            <div class="container delivery-content">
+                <div>
+                    <p class="eyebrow">ДОСТАВКА ПО КАЗАХСТАНУ</p>
+                    <h2 id="delivery-title">Привезём ваш аромат по указанному адресу</h2>
+                    <p>При оформлении укажите город и адрес. Стоимость и срок доставки пока уточняются.</p>
+                </div>
+                <button type="button" class="btn" data-open-cart>Перейти в корзину</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <a href="index.html" class="logo">Super <span>Scent</span></a>
+            <p>© 2026 Super Scent</p>
+            <p>Телефон: <a href="tel:+77777777777">+7 777 777-77-77</a> · <a href="mailto:info@super-scent.kz">info@super-scent.kz</a></p>
+            <p class="footer-demo-note">Демонстрационная версия: заказы сохраняются только в этом браузере и не отправляются магазину.</p>
+        </div>
+    </footer>
+
+    <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
+        <div class="cart-panel">
+            <div class="cart-header">
+                <div>
+                    <p class="eyebrow">ВАШ ВЫБОР</p>
+                    <h2 id="cart-title">Корзина</h2>
+                </div>
+                <button class="icon-button" id="close-cart" type="button" aria-label="Закрыть корзину">×</button>
+            </div>
+
+            <div class="cart-view" id="cart-view">
+                <p class="cart-empty" id="cart-empty">Корзина пока пуста. Выберите аромат в каталоге.</p>
+                <ul class="cart-items" id="cart-items" aria-label="Товары в корзине"></ul>
+                <div class="cart-totals" id="cart-totals" hidden>
+                    <p><span>Товары</span><strong id="cart-subtotal">0 ₸</strong></p>
+                    <p><span>Доставка</span><strong>Уточняется</strong></p>
+                    <p class="cart-grand-total"><span>Итого без доставки</span><strong id="cart-total">0 ₸</strong></p>
+                </div>
+                <output class="cart-message" id="cart-message" aria-live="polite"></output>
+                <div class="cart-actions">
+                    <button class="btn btn-outline" type="button" data-close-cart>Продолжить покупки</button>
+                    <button class="btn" id="checkout-button" type="button" disabled>Оформить заказ</button>
+                </div>
+            </div>
+
+            <div class="checkout-view" id="checkout-view" hidden>
+                <button class="text-button" id="back-to-cart" type="button">← Вернуться в корзину</button>
+                <p class="checkout-intro">Заполните данные для доставки. Оплата и передача заказа продавцу в демо-версии не выполняются.</p>
+                <form id="checkout-form">
+                    <fieldset>
+                        <legend>Контактные данные</legend>
+                        <div class="form-group">
+                            <label for="customer-name">Имя и фамилия</label>
+                            <input id="customer-name" name="name" autocomplete="name" required minlength="2" maxlength="80">
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-phone">Телефон</label>
+                            <input id="customer-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 777 000 00 00" required minlength="7" maxlength="24">
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-email">Электронная почта</label>
+                            <input id="customer-email" name="email" type="email" autocomplete="email" required maxlength="120">
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Адрес доставки в Казахстане</legend>
+                        <div class="form-group">
+                            <label for="delivery-city">Город</label>
+                            <input id="delivery-city" name="city" autocomplete="shipping address-level2" required maxlength="80">
+                        </div>
+                        <div class="form-group">
+                            <label for="delivery-address">Улица, дом и квартира</label>
+                            <input id="delivery-address" name="address-line1" autocomplete="shipping address-line1" placeholder="Например, ул. Абая, 10, кв. 5" required maxlength="180">
+                        </div>
+                        <div class="form-group">
+                            <label for="delivery-comment">Комментарий курьеру <span class="optional-label">необязательно</span></label>
+                            <textarea id="delivery-comment" name="comment" rows="3" maxlength="300"></textarea>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Способ оплаты</legend>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="upon-delivery" checked>
+                            <span>При получении</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="online-demo">
+                            <span>Онлайн-оплата <small>Демо-режим, списания не будет</small></span>
+                        </label>
+                    </fieldset>
+
+                    <p class="checkout-total">Итого без доставки <strong id="checkout-total">0 ₸</strong></p>
+                    <p class="cart-message" id="checkout-message" role="alert" aria-live="assertive"></p>
+                    <button class="btn btn-full checkout-submit" type="submit">Подтвердить демо-заказ</button>
+                </form>
+            </div>
+
+            <div class="order-success" id="order-success" hidden aria-live="polite">
+                <p class="eyebrow">ЗАКАЗ СОХРАНЁН В БРАУЗЕРЕ</p>
+                <h2>Спасибо за заказ!</h2>
+                <p id="order-confirmation"></p>
+                <p class="demo-notice">Это демонстрация: магазин не получил заказ и не сможет доставить его без подключения сервера.</p>
+                <button class="btn btn-full" id="finish-order" type="button">Вернуться к покупкам</button>
+            </div>
+        </div>
+    </dialog>
+</body>
+</html>
