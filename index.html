@@ -15,12 +15,19 @@
             <a href="index.html" class="logo" aria-label="Super Scent — на главную">Super <span>Scent</span></a>
             <nav class="main-nav" aria-label="Основная навигация">
                 <a href="#catalog">Ароматы</a>
+                <a href="#finder">Подбор</a>
                 <a href="#prices">Цены</a>
                 <a href="#delivery">Доставка</a>
             </nav>
-            <button type="button" class="btn btn-outline cart-trigger" id="open-cart" aria-haspopup="dialog" aria-controls="cart-dialog">
-                Корзина <span class="cart-count" id="cart-count" aria-live="polite">0</span>
-            </button>
+            <div class="header-actions">
+                <div class="auth-actions" id="auth-actions">
+                    <a href="login.html" class="btn btn-outline auth-link">Войти</a>
+                    <a href="register.html" class="btn auth-link">Регистрация</a>
+                </div>
+                <button type="button" class="btn btn-outline cart-trigger" id="open-cart" aria-haspopup="dialog" aria-controls="cart-dialog">
+                    Корзина <span class="cart-count" id="cart-count" aria-live="polite">0</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -97,6 +104,42 @@
                     </article>
                 </div>
                 <output class="demo-notice" id="app-status" aria-live="polite"></output>
+            </div>
+        </section>
+
+        <section class="finder" id="finder" aria-labelledby="finder-title">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow">ПЕРСОНАЛЬНЫЙ ПОДБОР</p>
+                    <h2 id="finder-title">Подберём парфюм по вашим нотам</h2>
+                    <p>Выберите направления, которые вам нравятся. Мы покажем подходящий аромат из коллекции.</p>
+                </div>
+                <form class="finder-form" id="finder-form">
+                    <fieldset>
+                        <legend>Любимые направления</legend>
+                        <div class="finder-options">
+                            <label><input type="checkbox" name="notes" value="vanilla"> Тёплая ваниль</label>
+                            <label><input type="checkbox" name="notes" value="spicy"> Пряности</label>
+                            <label><input type="checkbox" name="notes" value="fresh"> Свежесть</label>
+                            <label><input type="checkbox" name="notes" value="citrus"> Цитрусы</label>
+                            <label><input type="checkbox" name="notes" value="woody"> Древесные ноты</label>
+                            <label><input type="checkbox" name="notes" value="green"> Зелёные ноты</label>
+                        </div>
+                    </fieldset>
+                    <label class="finder-intensity" for="finder-intensity">Интенсивность аромата</label>
+                    <select id="finder-intensity" name="intensity">
+                        <option value="light">Лёгкая</option>
+                        <option value="balanced" selected>Сбалансированная</option>
+                        <option value="strong">Выразительная</option>
+                    </select>
+                    <button type="submit" class="btn finder-submit">Подобрать аромат</button>
+                </form>
+                <div class="finder-result" id="finder-result" hidden aria-live="polite">
+                    <p class="eyebrow">ВАШ ПОДХОДЯЩИЙ ВЫБОР</p>
+                    <h3 id="finder-result-name"></h3>
+                    <p id="finder-result-description"></p>
+                    <button type="button" class="btn" id="finder-result-button">Посмотреть в каталоге</button>
+                </div>
             </div>
         </section>
 

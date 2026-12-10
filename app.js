@@ -54,6 +54,36 @@ function formatPrice(amount) {
     return currency.format(amount);
 }
 
+async function loadCurrentUser() {
+    const container = document.getElementById("auth-actions");
+    if (!container) return;
+
+    try {
+        const response = await fetch("/api/auth/me", { credentials: "same-origin" });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!data.user) return;
+
+        container.replaceChildren();
+        const label = document.createElement("span");
+        label.className = "auth-user";
+        label.textContent = data.user.name;
+
+        const logout = document.createElement("button");
+        logout.type = "button";
+        logout.className = "btn btn-outline auth-link";
+        logout.textContent = "Выйти";
+        logout.addEventListener("click", async () => {
+            await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+            window.location.reload();
+        });
+
+        container.append(label, logout);
+    } catch (error) {
+        console.warn("Сервер авторизации недоступен:", error);
+    }
+}
+
 function getProductWord(count) {
     const lastTwoDigits = count % 100;
     const lastDigit = count % 10;
@@ -467,3 +497,60 @@ if (!storageAvailable) {
     setCartMessage("Корзина временно доступна только до закрытия страницы.", true);
 }
 renderCart();
+
+const finderProfiles = {
+    "nishane-ani": {
+        notes: new Set(["vanilla", "spicy"]),
+        name: "Nishane Ani",
+        description: "Тёплая ваниль и пряный имбирь — выразительный, уютный и запоминающийся выбор."
+    },
+    layton: {
+        notes: new Set(["woody", "spicy", "citrus"]),
+        name: "Parfums de Marly Layton",
+        description: "Сандал, цитрусовые аккорды и пряности для глубокой, уверенной и элегантной композиции."
+    },
+    "cedrat-boise": {
+        notes: new Set(["fresh", "citrus", "green", "woody"]),
+        name: "Cedrat Boise",
+        description: "Сицилийский лимон и зелёные ноты с мягкой древесной базой для свежего повседневного образа."
+    }
+};
+
+const finderForm = document.getElementById("finder-form");
+if (finderForm) {
+    finderForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const selected = new Set(Array.from(finderForm.querySelectorAll('input[name="notes"]:checked'), (input) => input.value));
+        let bestMatch = "cedrat-boise";
+        let bestScore = -1;
+
+        Object.entries(finderProfiles).forEach(([id, profile]) => {
+            const score = [...selected].reduce((total, note) => total + (profile.notes.has(note) ? 1 : 0), 0);
+            if (score > bestScore) {
+                bestScore = score;
+                bestMatch = id;
+            }
+        });
+
+        if (selected.size === 0) {
+            bestMatch = "layton";
+        }
+
+        const profile = finderProfiles[bestMatch];
+        document.getElementById("finder-result-name").textContent = profile.name;
+        document.getElementById("finder-result-description").textContent = profile.description;
+        document.getElementById("finder-result").hidden = false;
+        document.getElementById("finder-result").dataset.productId = bestMatch;
+    });
+
+    document.getElementById("finder-result-button").addEventListener("click", () => {
+        const productId = document.getElementById("finder-result").dataset.productId;
+        const card = document.querySelector(`[data-product-id="${productId}"]`);
+        if (card) {
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+            card.querySelector(".add-to-cart").focus();
+        }
+    });
+}
+
+loadCurrentUser();
