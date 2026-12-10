@@ -1,5 +1,15 @@
 "use strict";
 
+const siteHeader = document.querySelector(".site-header");
+
+function updateHeaderOnScroll() {
+    if (!siteHeader) return;
+    siteHeader.classList.toggle("is-scrolled", window.scrollY > 12);
+}
+
+window.addEventListener("scroll", updateHeaderOnScroll, { passive: true });
+updateHeaderOnScroll();
+
 const CART_STORAGE_KEY = "super-scent-cart-v1";
 const ORDERS_STORAGE_KEY = "super-scent-orders-v1";
 const MAX_QUANTITY = 99;
@@ -554,3 +564,52 @@ if (finderForm) {
 }
 
 loadCurrentUser();
+
+const brandSearchInput = document.getElementById("brand-search-input");
+const brandFilterButtons = document.querySelectorAll(".brand-filter");
+const brandCards = document.querySelectorAll(".brand-card");
+const brandEmpty = document.getElementById("brand-empty");
+const brandSearchClear = document.getElementById("brand-search-clear");
+let activeBrandFilter = "all";
+
+function filterBrandCatalog() {
+    if (!brandSearchInput) return;
+
+    const query = brandSearchInput.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    brandCards.forEach((card) => {
+        const matchesFilter = activeBrandFilter === "all" || card.dataset.category === activeBrandFilter;
+        const matchesQuery = !query || card.dataset.search.includes(query);
+        const isVisible = matchesFilter && matchesQuery;
+        card.hidden = !isVisible;
+        if (isVisible) visibleCount += 1;
+    });
+
+    brandEmpty.hidden = visibleCount !== 0;
+    brandSearchClear.hidden = query.length === 0;
+}
+
+if (brandSearchInput) {
+    brandSearchInput.addEventListener("input", filterBrandCatalog);
+}
+
+brandFilterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        activeBrandFilter = button.dataset.filter;
+        brandFilterButtons.forEach((item) => {
+            const isActive = item === button;
+            item.classList.toggle("is-active", isActive);
+            item.setAttribute("aria-pressed", String(isActive));
+        });
+        filterBrandCatalog();
+    });
+});
+
+if (brandSearchClear) {
+    brandSearchClear.addEventListener("click", () => {
+        brandSearchInput.value = "";
+        brandSearchInput.focus();
+        filterBrandCatalog();
+    });
+}

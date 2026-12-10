@@ -16,8 +16,10 @@
             <nav class="main-nav" aria-label="Основная навигация">
                 <a href="#catalog">Ароматы</a>
                 <a href="#finder">Подбор</a>
-                <a href="#prices">Цены</a>
+                <a href="#brands">Бренды</a>
                 <a href="#delivery">Доставка</a>
+                <a class="mobile-auth-link" href="login.html">Вход</a>
+                <a class="mobile-auth-link" href="register.html">Регистрация</a>
             </nav>
             <div class="header-actions">
                 <div class="auth-actions" id="auth-actions">
@@ -143,30 +145,101 @@
             </div>
         </section>
 
-        <section class="prices" id="prices" aria-labelledby="prices-title">
+        <section class="brand-catalog" id="brands" aria-labelledby="brands-title">
             <div class="container">
                 <div class="section-heading">
-                    <p class="eyebrow">ПРОЗРАЧНАЯ СТОИМОСТЬ</p>
-                    <h2 id="prices-title">Выберите свой объём</h2>
-                    <p>Стоимость доставки уточняется при подтверждении заказа.</p>
+                    <p class="eyebrow">КАТАЛОГ БРЕНДОВ</p>
+                    <h2 id="brands-title">Найдите аромат по бренду</h2>
+                    <p>Ищите известные парфюмерные дома или выберите категорию коллекции.</p>
                 </div>
-                <div class="price-table-wrap">
-                    <table class="price-table">
-                        <thead>
-                            <tr>
-                                <th scope="col">Объём</th>
-                                <th scope="col">Рекомендация</th>
-                                <th scope="col">Цена</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>5 мл</td><td>Чтобы познакомиться с ароматом</td><td>13 000 ₸</td></tr>
-                            <tr><td>15 мл</td><td>На каждый день и в поездку</td><td>25 000 ₸</td></tr>
-                            <tr><td>50 мл</td><td>Любимый аромат надолго</td><td>42 000 ₸</td></tr>
-                            <tr><td>100 мл</td><td>Полноразмерный флакон</td><td>70 000 ₸</td></tr>
-                        </tbody>
-                    </table>
+                <div class="brand-search" role="search">
+                    <label for="brand-search-input">Поиск бренда или аромата</label>
+                    <div class="brand-search-field">
+                        <input id="brand-search-input" type="search" placeholder="Например, Dior, Nishane, Aventus..." autocomplete="off">
+                        <button type="button" class="btn" id="brand-search-clear" hidden>Очистить</button>
+                    </div>
                 </div>
+                <div class="brand-filters" aria-label="Категории брендов">
+                    <button type="button" class="brand-filter is-active" data-filter="all" aria-pressed="true">Все</button>
+                    <button type="button" class="brand-filter" data-filter="niche" aria-pressed="false">Нишевая</button>
+                    <button type="button" class="brand-filter" data-filter="luxury" aria-pressed="false">Luxury</button>
+                    <button type="button" class="brand-filter" data-filter="designer" aria-pressed="false">Дизайнерская</button>
+                </div>
+                <div class="brand-grid" id="brand-grid" aria-live="polite">
+                    <article class="brand-card" data-category="niche" data-search="nishane ani turkiye turkish vanilla ginger ваниль имбирь нишевая">
+                        <p class="brand-category">Нишевая · Турция</p>
+                        <h3>Nishane</h3>
+                        <p>Авторские восточные композиции с ярким характером.</p>
+                        <strong>Ani · Hacivat · Hundred Silent Ways</strong>
+                    </article>
+                    <article class="brand-card" data-category="niche" data-search="xerjoff xercès les extraits sandalwood woody древесные нишевая">
+                        <p class="brand-category">Нишевая · Франция</p>
+                        <h3>Xerjoff</h3>
+                        <p>Итальянское искусство роскошных редких материалов.</p>
+                        <strong>Erba Pura · Alexandria II · 1861</strong>
+                    </article>
+                    <article class="brand-card" data-category="niche" data-search="parfums de marly layton greenley pegase niche нишевая">
+                        <p class="brand-category">Нишевая · Франция</p>
+                        <h3>Parfums de Marly</h3>
+                        <p>Современные интерпретации королевской французской парфюмерии.</p>
+                        <strong>Layton · Greenley · Pegasus</strong>
+                    </article>
+                    <article class="brand-card" data-category="niche" data-search="creed aventus green irish tweed niche нишевая">
+                        <p class="brand-category">Нишевая · Великобритания</p>
+                        <h3>Creed</h3>
+                        <p>Культовые древесно-фруктовые и свежие композиции.</p>
+                        <strong>Aventus · Green Irish Tweed · Silver Mountain Water</strong>
+                    </article>
+                    <article class="brand-card" data-category="luxury" data-search="christian dior dior sauvage fahrenheit homme">
+                        <p class="brand-category">Luxury · Франция</p>
+                        <h3>Christian Dior</h3>
+                        <p>Модные ароматы с узнаваемыми цветовыми и смолистыми аккордами.</p>
+                        <strong>Sauvage · Homme · Fahrenheit</strong>
+                    </article>
+                    <article class="brand-card" data-category="luxury" data-search="tom ford black orchid oud wood tobacco vanille">
+                        <p class="brand-category">Luxury · США</p>
+                        <h3>Tom Ford</h3>
+                        <p>Смелая чёрная эстетика, восточные ноты и роскошные масла.</p>
+                        <strong>Oud Wood · Tobacco Vanille · Black Orchid</strong>
+                    </article>
+                    <article class="brand-card" data-category="luxury" data-search="ysl y eau de parfum myslf libre">
+                        <p class="brand-category">Luxury · Франция</p>
+                        <h3>Yves Saint Laurent</h3>
+                        <p>Контрастные свежие, пряные и кожаные композиции.</p>
+                        <strong>Y · MYSLF · Libre</strong>
+                    </article>
+                    <article class="brand-card" data-category="designer" data-search="armani acqua di gio code giorgio">
+                        <p class="brand-category">Дизайнерская · Италия</p>
+                        <h3>Giorgio Armani</h3>
+                        <p>Минималистичные свежие и тёплые повседневные ароматы.</p>
+                        <strong>Acqua di Giò · Code · Stronger With You</strong>
+                    </article>
+                    <article class="brand-card" data-category="designer" data-search="paco rabanne invictus 1 million">
+                        <p class="brand-category">Дизайнерская · Испания</p>
+                        <h3>Paco Rabanne</h3>
+                        <p>Энергичные амбровые и морские ароматы с ярким шлейфом.</p>
+                        <strong>1 Million · Invictus · Pure XS</strong>
+                    </article>
+                    <article class="brand-card" data-category="designer" data-search="chanel bleu chance no.5 coco mademoiselle">
+                        <p class="brand-category">Дизайнерская · Франция</p>
+                        <h3>Chanel</h3>
+                        <p>Классические цветочные, древесные и альдегидные шедевры.</p>
+                        <strong>Bleu · Coco Mademoiselle · №5</strong>
+                    </article>
+                    <article class="brand-card" data-category="designer" data-search="versace eros blue jeans crystal">
+                        <p class="brand-category">Дизайнерская · Италия</p>
+                        <h3>Versace</h3>
+                        <p>Яркие цитрусовые, мятные и теплые вечерние аккорды.</p>
+                        <strong>Eros · Dylan Blue · Crystal Noir</strong>
+                    </article>
+                    <article class="brand-card" data-category="luxury" data-search="gucci bloom flora guilty">
+                        <p class="brand-category">Luxury · Италия</p>
+                        <h3>Gucci</h3>
+                        <p>Экспрессивные цветочные и древесно-восточные композиции.</p>
+                        <strong>Bloom · Guilty · The Alchemist’s Garden</strong>
+                    </article>
+                </div>
+                <p class="brand-empty" id="brand-empty" hidden>По вашему запросу ничего не найдено. Попробуйте другое название.</p>
             </div>
         </section>
 
