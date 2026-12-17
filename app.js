@@ -1,17 +1,8 @@
 "use strict";
 
-const siteHeader = document.querySelector(".site-header");
-
-function updateHeaderOnScroll() {
-    if (!siteHeader) return;
-    siteHeader.classList.toggle("is-scrolled", window.scrollY > 12);
-}
-
-window.addEventListener("scroll", updateHeaderOnScroll, { passive: true });
-updateHeaderOnScroll();
+import { directionLabels, findMatches, fragranceProfiles } from "./fragrances.js";
 
 const CART_STORAGE_KEY = "super-scent-cart-v1";
-const ORDERS_STORAGE_KEY = "super-scent-orders-v1";
 const MAX_QUANTITY = 99;
 
 const cartDialog = document.getElementById("cart-dialog");
@@ -62,36 +53,6 @@ let cart = loadCart();
 
 function formatPrice(amount) {
     return currency.format(amount);
-}
-
-async function loadCurrentUser() {
-    const container = document.getElementById("auth-actions");
-    if (!container) return;
-
-    try {
-        const response = await fetch("/api/auth/me", { credentials: "same-origin" });
-        if (!response.ok) return;
-        const data = await response.json();
-        if (!data.user) return;
-
-        container.replaceChildren();
-        const label = document.createElement("span");
-        label.className = "auth-user";
-        label.textContent = data.user.name;
-
-        const logout = document.createElement("button");
-        logout.type = "button";
-        logout.className = "btn btn-outline auth-link";
-        logout.textContent = "Выйти";
-        logout.addEventListener("click", async () => {
-            await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
-            window.location.reload();
-        });
-
-        container.append(label, logout);
-    } catch (error) {
-        console.warn("Сервер авторизации недоступен:", error);
-    }
 }
 
 function getProductWord(count) {
@@ -278,6 +239,61 @@ function openCart() {
     orderSuccess.hidden = true;
     setCartMessage("", false);
     renderCart();
+
+    const finderForm = document.getElementById("finder-form");
+    const finderResult = document.getElementById("finder-result");
+    const finderResults = document.getElementById("finder-results");
+
+    finderForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const selectedNotes = Array.from(
+            finderForm.querySelectorAll('input[name="notes"]:checked'),
+            (input) => input.value
+        );
+        const matches = findMatches(selectedNotes, finderForm.elements.intensity.value);
+        const visibleMatches = matches.slice(0, 5);
+
+        document.getElementById("finder-result-title").textContent =
+            `Подходящие ароматы: ${matches.length} из ${fragranceProfiles.length}. Показаны лучшие ${visibleMatches.length}.`;
+        finderResults.replaceChildren(...visibleMatches.map((profile) => {
+            const item = document.createElement("li");
+            item.className = "finder-result-card";
+
+            const heading = document.createElement("h4");
+            heading.textContent = `${profile.brand} ${profile.name}`;
+
+            const notes = document.createElement("p");
+            notes.textContent = profile.matchedNotes.length
+                ? profile.matchedNotes.map((note) => directionLabels[note]).join(" · ")
+                : "Подобран по выбранной интенсивности";
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "btn btn-outline";
+            button.textContent = profile.productId ? "Смотреть в каталоге" : "Уточнить наличие";
+            button.addEventListener("click", () => {
+                const target = profile.productId
+                    ? document.querySelector(`[data-product-id="${profile.productId}"]`)
+                    : document.getElementById(`brand-${profile.brandId}`);
+                if (!target) {
+                    console.error("Не найдена карточка аромата:", profile.id);
+                    return;
+                }
+
+                target.scrollIntoView({ behavior: "smooth", block: "center" });
+                if (profile.productId) {
+                    target.querySelector(".add-to-cart").focus({ preventScroll: true });
+                } else {
+                    target.setAttribute("tabindex", "-1");
+                    target.focus({ preventScroll: true });
+                }
+            });
+
+            item.append(heading, notes, button);
+            return item;
+        }));
+        finderResult.hidden = false;
+    });
     if (!cartDialog.open) {
         cartDialog.showModal();
     }
@@ -363,23 +379,12 @@ function showCheckout() {
     document.getElementById("customer-name").focus();
 }
 
-function saveDemoOrder(order) {
-    const savedOrders = localStorage.getItem(ORDERS_STORAGE_KEY);
-    const orders = savedOrders === null ? [] : JSON.parse(savedOrders);
-    if (!Array.isArray(orders)) {
-        throw new TypeError("Сохранённые заказы имеют неверный формат.");
-    }
-
-    orders.push(order);
-    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
-}
-
 function getFormString(formData, name) {
     const value = formData.get(name);
     return typeof value === "string" ? value.trim() : null;
 }
 
-function submitOrder(event) {
+async function submitOrder(event) {
     event.preventDefault();
     setCheckoutMessage("", false);
 
@@ -410,10 +415,7 @@ function submitOrder(event) {
         return;
     }
 
-    const orderNumber = `SS-${Date.now().toString(36).toUpperCase()}`;
-    const order = {
-        number: orderNumber,
-        createdAt: new Date().toISOString(),
+    const orderRequest = {
         customer: {
             name,
             phone: customerPhone,
@@ -427,36 +429,57 @@ function submitOrder(event) {
             cost: null
         },
         payment,
-        items: cart.map((item) => ({ ...item })),
-        total: getCartTotal(),
-        mode: "demo"
+        items: cart.map((item) => ({
+            id: item.id,
+            size: item.size,
+            quantity: item.quantity
+        }))
     };
 
+    const submitButton = checkoutForm.querySelector('[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = "Сохраняем заказ…";
+
     try {
-        saveDemoOrder(order);
+        const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify(orderRequest)
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            setCheckoutMessage(result.error || "Не удалось сохранить заказ. Попробуйте ещё раз.", true);
+            return;
+        }
+        if (typeof result.orderNumber !== "string" || !Number.isSafeInteger(result.totalKzt)) {
+            throw new TypeError("Сервер вернул некорректное подтверждение заказа.");
+        }
+
+        const paymentText = payment === "online-demo"
+            ? "Онлайн-оплата не подключена"
+            : "Оплата при получении";
+        document.getElementById("order-confirmation").textContent =
+            `Номер ${result.orderNumber}. Доставка: ${city}, ${address}. ` +
+            `Сумма товаров: ${formatPrice(result.totalKzt)}; доставка уточняется. ${paymentText}.`;
+
+        cart = [];
+        const cartSaved = saveCart();
+        renderCart();
+        checkoutForm.reset();
+        checkoutView.hidden = true;
+        orderSuccess.hidden = false;
+
+        if (!cartSaved) {
+            document.querySelector("#order-success .demo-notice").textContent =
+                "Заказ сохранён в базе данных, но корзина осталась в хранилище браузера. Очистите её перед следующим заказом.";
+        }
     } catch (error) {
-        console.error("Не удалось сохранить демо-заказ:", error);
-        setCheckoutMessage("Не удалось сохранить заказ в браузере. Проверьте свободное место и настройки хранения, затем попробуйте снова.", true);
-        return;
-    }
-
-    const paymentText = order.payment === "online-demo"
-        ? "Онлайн-оплата (демо, без списания)"
-        : "Оплата при получении";
-    document.getElementById("order-confirmation").textContent =
-        `Номер ${orderNumber}. Доставка: ${order.delivery.city}, ${order.delivery.address}. ` +
-        `Сумма товаров: ${formatPrice(order.total)}; доставка уточняется. ${paymentText}.`;
-
-    cart = [];
-    const cartSaved = saveCart();
-    renderCart();
-    checkoutForm.reset();
-    checkoutView.hidden = true;
-    orderSuccess.hidden = false;
-
-    if (!cartSaved) {
-        document.querySelector("#order-success .demo-notice").textContent =
-            "Заказ сохранён в браузере, но корзину не удалось очистить в хранилище. Магазин не получил заказ: это демо-версия без сервера.";
+        console.error("Не удалось отправить заказ на сервер:", error);
+        setCheckoutMessage("Не удалось связаться с сервером. Заказ не подтверждён; попробуйте ещё раз позже.", true);
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Оформить заказ";
     }
 }
 
@@ -507,109 +530,3 @@ if (!storageAvailable) {
     setCartMessage("Корзина временно доступна только до закрытия страницы.", true);
 }
 renderCart();
-
-const finderProfiles = {
-    "nishane-ani": {
-        notes: new Set(["vanilla", "spicy"]),
-        name: "Nishane Ani",
-        description: "Тёплая ваниль и пряный имбирь — выразительный, уютный и запоминающийся выбор."
-    },
-    layton: {
-        notes: new Set(["woody", "spicy", "citrus"]),
-        name: "Parfums de Marly Layton",
-        description: "Сандал, цитрусовые аккорды и пряности для глубокой, уверенной и элегантной композиции."
-    },
-    "cedrat-boise": {
-        notes: new Set(["fresh", "citrus", "green", "woody"]),
-        name: "Cedrat Boise",
-        description: "Сицилийский лимон и зелёные ноты с мягкой древесной базой для свежего повседневного образа."
-    }
-};
-
-const finderForm = document.getElementById("finder-form");
-if (finderForm) {
-    finderForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const selected = new Set(Array.from(finderForm.querySelectorAll('input[name="notes"]:checked'), (input) => input.value));
-        let bestMatch = "cedrat-boise";
-        let bestScore = -1;
-
-        Object.entries(finderProfiles).forEach(([id, profile]) => {
-            const score = [...selected].reduce((total, note) => total + (profile.notes.has(note) ? 1 : 0), 0);
-            if (score > bestScore) {
-                bestScore = score;
-                bestMatch = id;
-            }
-        });
-
-        if (selected.size === 0) {
-            bestMatch = "layton";
-        }
-
-        const profile = finderProfiles[bestMatch];
-        document.getElementById("finder-result-name").textContent = profile.name;
-        document.getElementById("finder-result-description").textContent = profile.description;
-        document.getElementById("finder-result").hidden = false;
-        document.getElementById("finder-result").dataset.productId = bestMatch;
-    });
-
-    document.getElementById("finder-result-button").addEventListener("click", () => {
-        const productId = document.getElementById("finder-result").dataset.productId;
-        const card = document.querySelector(`[data-product-id="${productId}"]`);
-        if (card) {
-            card.scrollIntoView({ behavior: "smooth", block: "center" });
-            card.querySelector(".add-to-cart").focus();
-        }
-    });
-}
-
-loadCurrentUser();
-
-const brandSearchInput = document.getElementById("brand-search-input");
-const brandFilterButtons = document.querySelectorAll(".brand-filter");
-const brandCards = document.querySelectorAll(".brand-card");
-const brandEmpty = document.getElementById("brand-empty");
-const brandSearchClear = document.getElementById("brand-search-clear");
-let activeBrandFilter = "all";
-
-function filterBrandCatalog() {
-    if (!brandSearchInput) return;
-
-    const query = brandSearchInput.value.trim().toLowerCase();
-    let visibleCount = 0;
-
-    brandCards.forEach((card) => {
-        const matchesFilter = activeBrandFilter === "all" || card.dataset.category === activeBrandFilter;
-        const matchesQuery = !query || card.dataset.search.includes(query);
-        const isVisible = matchesFilter && matchesQuery;
-        card.hidden = !isVisible;
-        if (isVisible) visibleCount += 1;
-    });
-
-    brandEmpty.hidden = visibleCount !== 0;
-    brandSearchClear.hidden = query.length === 0;
-}
-
-if (brandSearchInput) {
-    brandSearchInput.addEventListener("input", filterBrandCatalog);
-}
-
-brandFilterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-        activeBrandFilter = button.dataset.filter;
-        brandFilterButtons.forEach((item) => {
-            const isActive = item === button;
-            item.classList.toggle("is-active", isActive);
-            item.setAttribute("aria-pressed", String(isActive));
-        });
-        filterBrandCatalog();
-    });
-});
-
-if (brandSearchClear) {
-    brandSearchClear.addEventListener("click", () => {
-        brandSearchInput.value = "";
-        brandSearchInput.focus();
-        filterBrandCatalog();
-    });
-}
